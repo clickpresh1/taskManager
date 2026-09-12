@@ -35,9 +35,12 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getAllTasks() {
+    public List<Task> getAllTasks(@RequestParam(required = false) Boolean completed) {
+        if (completed == null) return taskRepository.findAll();
 
-        return taskRepository.findAll();
+        return taskRepository.findAll().stream()
+                .filter(task -> task.isCompleted() == completed)
+                .toList();
     }
 
     @PutMapping("/{id}")
