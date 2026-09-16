@@ -38,9 +38,7 @@ public class TaskController {
     public List<Task> getAllTasks(@RequestParam(required = false) Boolean completed) {
         if (completed == null) return taskRepository.findAll();
 
-        return taskRepository.findAll().stream()
-                .filter(task -> task.isCompleted() == completed)
-                .toList();
+        return taskRepository.findByCompleted(completed);
     }
 
     @PutMapping("/{id}")
@@ -57,11 +55,19 @@ public class TaskController {
         task.setDescription(updatedTaskBody.getDescription());
         task.setCompleted(updatedTaskBody.isCompleted());
 
+        taskRepository.saveTask(task);
+
         return task;
     }
 
     @DeleteMapping("/{id}")
-    public void deleteTAskById(@PathVariable Long id) {
+    public void deleteTaskById(@PathVariable Long id) {
+        if (taskRepository.findById(id) == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.NOT_FOUND, "Task with id: " + id + " not found"
+            );
+        }
+
         taskRepository.deleteById(id);
     }
 
