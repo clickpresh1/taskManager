@@ -27,6 +27,7 @@ public class TaskRepository {
 
     private final RowMapper<Task> rowMapper = (rs, rowNum) -> new Task(
             rs.getLong("id"),
+            rs.getLong("userId"),
             rs.getString("title"),
             rs.getString("description"),
             rs.getBoolean("completed")
@@ -34,14 +35,15 @@ public class TaskRepository {
 
     public Task saveTask(Task task) {
         if (task.getId() == null) {
-            String sql = "INSERT INTO tasks (title, description, completed) VALUES (?, ?, ?)";
+            String sql = "INSERT INTO tasks (userId, title, description, completed) VALUES (?, ?, ?, ?)";
             KeyHolder keyHolder = new GeneratedKeyHolder();
 
             PreparedStatementCreator psc = connection -> {
                 PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-                ps.setString(1, task.getTitle());
-                ps.setString(2, task.getDescription());
-                ps.setBoolean(3, task.isCompleted());
+                ps.setLong(1, task.getUserId());
+                ps.setString(2, task.getTitle());
+                ps.setString(3, task.getDescription());
+                ps.setBoolean(4, task.isCompleted());
 
                 return ps;
             };
@@ -52,8 +54,8 @@ public class TaskRepository {
                 task.setId(keyHolder.getKey().longValue());
             }
         } else {
-            String sql = "UPDATE tasks SET title = ?, description = ?, completed = ? WHERE id = ?";
-            jdbcTemplate.update(sql, task.getTitle(), task.getDescription(), task.isCompleted(), task.getId());
+            String sql = "UPDATE tasks SET userId = ?, title = ?, description = ?, completed = ? WHERE id = ?";
+            jdbcTemplate.update(sql, task.getUserId(), task.getTitle(), task.getDescription(), task.isCompleted(), task.getId());
         }
 
         return task;

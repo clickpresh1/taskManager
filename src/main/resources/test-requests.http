@@ -5,8 +5,11 @@ POST http://localhost:8080/api/tasks
 Content-Type: application/json
 
 {
+  "userId": 234,
   "title": "database check",
-  "description": "new service layer, practice",
+  "description": "CRUD check",
   "completed": false
 }
+
+
 

@@ -1,15 +1,16 @@
 package com.taskmanager.v0.model;
 
 public class Task {
-    private Long id;
+    private Long id, userId;
     private String title;
     private String description;
     private boolean completed;
 
     public Task() {}
 
-    public Task (Long id, String title, String description, boolean completed) {
+    public Task (Long id, Long userId, String title, String description, boolean completed) {
         this.id = id;
+        this.userId = userId;
         this.title = title;
         this.description = description;
         this.completed = completed;
@@ -22,6 +23,15 @@ public class Task {
 
     public void setId(Long id) {
         this.id = id;
+    }
+
+    public Long getUserId() {
+
+        return userId;
+    }
+
+    public void setUserId(Long userId) {
+        this.userId = userId;
     }
 
     public String getTitle() {
