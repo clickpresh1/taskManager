@@ -80,40 +80,9 @@ public class TaskRepository {
         return jdbcTemplate.query(sql, rowMapper);
     }
 
-    public void deleteById(Long id) {
+    public int deleteById(Long id) {
         String sql = "DELETE FROM tasks WHERE id = ?";
 
-        jdbcTemplate.update(sql, id);
+        return jdbcTemplate.update(sql, id);
     }
-
-
-
-
-
-//    private final Map<Long, Task> database = new ConcurrentHashMap<>();
-//    private final AtomicLong idCnt = new AtomicLong(1);
-//
-//    public Task saveTask(Task task) {
-//        if (task.getId() == null) {
-//            task.setId(idCnt.getAndIncrement());
-//        }
-//
-//        database.put(task.getId(), task);
-//
-//        return task;
-//    }
-//
-//    public Task findById(Long id) {
-//
-//        return database.get(id);
-//    }
-//
-//    public List<Task> findAll() {
-//
-//        return new ArrayList<>(database.values());
-//    }
-//
-//    public void deleteById(Long id) {
-//        database.remove(id);
-//    }
 }

@@ -1,4 +1,12 @@
 
-GET http://localhost:8080/api/tasks
+#GET http://localhost:8080/api/tasks
 
+POST http://localhost:8080/api/tasks
+Content-Type: application/json
+
+{
+  "title": "database check",
+  "description": "new service layer, practice",
+  "completed": false
+}
 
