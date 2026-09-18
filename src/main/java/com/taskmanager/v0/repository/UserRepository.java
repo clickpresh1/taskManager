@@ -14,7 +14,7 @@ import java.util.List;
 
 @Repository
 public class UserRepository {
-    private JdbcTemplate jdbcTemplate;
+    private final JdbcTemplate jdbcTemplate;
 
     public UserRepository(JdbcTemplate jdbcTemplate) {
         this.jdbcTemplate = jdbcTemplate;
@@ -43,6 +43,9 @@ public class UserRepository {
             if (keyHolder.getKey() != null) {
                 user.setId(keyHolder.getKey().longValue());
             }
+        } else {
+            String sql = "UPDATE Users SET username = ?, email = ?, passwordHash = ? WHERE id = ?";
+            jdbcTemplate.update(sql, user.getUsername(), user.getEmail(), user.getPasswordHash(), user.getId());
         }
 
         return user;
