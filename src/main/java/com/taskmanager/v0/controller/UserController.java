@@ -3,6 +3,7 @@ package com.taskmanager.v0.controller;
 import com.taskmanager.v0.model.User;
 import com.taskmanager.v0.service.TaskService;
 import com.taskmanager.v0.service.UserService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
@@ -19,10 +20,25 @@ public class UserController {
     }
 
     @PostMapping
-    public User createUser(@RequestBody User user) {
+    public User createUser(@Valid @RequestBody User user) {
 
         return userService.createUser(user);
     }
+
+//    @PostMapping
+//    public Object createUser(@Valid @RequestBody User user) {
+//        try {
+//            return userService.createUser(user);
+//        } catch (Exception e) {
+//            // This bypasses Spring's security guards and prints the exact database crash reason to your screen
+//            java.util.Map<String, String> errorDetail = new java.util.HashMap<>();
+//            errorDetail.put("status", "500");
+//            errorDetail.put("javaException", e.getClass().getName());
+//            errorDetail.put("realDatabaseError", e.getMessage());
+//            return errorDetail;
+//        }
+//    }
+
 
     @GetMapping("/{id}")
     public User getUserById(@PathVariable Long id) {
@@ -66,7 +82,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable Long id, @RequestBody User updatedBody) {
+    public User updateUser(@PathVariable Long id, @Valid @RequestBody User updatedBody) {
         User user = userService.updateUser(id, updatedBody);
 
         if (user == null) {

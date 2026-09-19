@@ -1,15 +1,2 @@
 
-#GET http://localhost:8080/api/tasks
-
-POST http://localhost:8080/api/tasks
-Content-Type: application/json
-
-{
-  "userId": 234,
-  "title": "database check",
-  "description": "CRUD check",
-  "completed": false
-}
-
-
-
+GET http://localhost:8080/api/tasks?completed=false
