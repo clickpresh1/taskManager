@@ -2,6 +2,7 @@ package com.taskmanager.v0.service;
 
 import com.taskmanager.v0.model.User;
 import com.taskmanager.v0.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -9,12 +10,17 @@ import java.util.List;
 @Service
 public class UserService {
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository) {
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public User createUser(User user) {
+        String hash = passwordEncoder.encode(user.getPasswordHash());
+
+        user.setPasswordHash(hash);
 
         return userRepository.saveUser(user);
     }
@@ -46,8 +52,10 @@ public class UserService {
 
         user.setUsername(updatedBody.getUsername());
         user.setEmail(updatedBody.getEmail());
-        user.setPasswordHash(updatedBody.getPasswordHash());
 
+        if ((updatedBody.getPasswordHash() != null) && (!updatedBody.getPasswordHash().isEmpty())) {
+            user.setPasswordHash(updatedBody.getPasswordHash());
+        }
 
         return userRepository.saveUser(user);
     }

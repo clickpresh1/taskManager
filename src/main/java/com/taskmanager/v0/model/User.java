@@ -16,7 +16,7 @@ public class User {
     private String email;
 
     @NotBlank(message = "Password cannot be empty")
-    @Size(min = 8, max = 8, message = "Password must be exactly eight characters long")
+    @Size(min = 8, max = 64, message = "Password must be between 8 and 64 characters")
     private String passwordHash;
 
     public User() {}
