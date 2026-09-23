@@ -1,5 +1,8 @@
 package com.taskmanager.v0.controller;
 
+import com.taskmanager.v0.dto.UserRegistrationRequest;
+import com.taskmanager.v0.dto.UserResponse;
+import com.taskmanager.v0.dto.UserUpdateRequest;
 import com.taskmanager.v0.model.User;
 import com.taskmanager.v0.service.TaskService;
 import com.taskmanager.v0.service.UserService;
@@ -20,9 +23,9 @@ public class UserController {
     }
 
     @PostMapping
-    public User createUser(@Valid @RequestBody User user) {
+    public UserResponse createUser(@Valid @RequestBody UserRegistrationRequest userRegistrationRequest) {
 
-        return userService.createUser(user);
+        return userService.createUser(userRegistrationRequest);
     }
 
 //    @PostMapping
@@ -41,55 +44,55 @@ public class UserController {
 
 
     @GetMapping("/{id}")
-    public User getUserById(@PathVariable Long id) {
-        User user = userService.getUserById(id);
+    public UserResponse getUserById(@PathVariable Long id) {
+        UserResponse userResponse = userService.getUserById(id);
 
-        if (user == null) {
+        if (userResponse == null) {
             throw new ResponseStatusException(
                     HttpStatus.NOT_FOUND, "User with id " + id + " not found"
             );
         }
 
-        return user;
+        return userResponse;
     }
 
     @GetMapping("/username/{username}")
-    public User getUserByUsername(@PathVariable String username) {
-        User user = userService.getUserByUsername(username);
+    public UserResponse getUserByUsername(@PathVariable String username) {
+        UserResponse userResponse = userService.getUserByUsername(username);
 
-        if (user == null) {
+        if (userResponse == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with username " + username + " not found");
         }
 
-        return user;
+        return userResponse;
     }
 
     @GetMapping("/email/{email}")
-    public User getUserByEmail(@PathVariable String email) {
-        User user = userService.getUserByEmail(email);
+    public UserResponse getUserByEmail(@PathVariable String email) {
+        UserResponse userResponse = userService.getUserByEmail(email);
 
-        if (user == null) {
+        if (userResponse == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "User with email " + email + " not found");
         }
 
-        return user;
+        return userResponse;
     }
 
     @GetMapping
-    public List<User> getAllUsers() {
+    public List<UserResponse> getAllUsers() {
 
         return userService.getAllUsers();
     }
 
     @PutMapping("/{id}")
-    public User updateUser(@PathVariable Long id, @Valid @RequestBody User updatedBody) {
-        User user = userService.updateUser(id, updatedBody);
+    public UserResponse updateUser(@PathVariable Long id, @Valid @RequestBody UserUpdateRequest userUpdateRequest) {
+        UserResponse userResponse = userService.updateUser(id, userUpdateRequest);
 
-        if (user == null) {
+        if (userResponse == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot update. User with id " + id + " not found");
         }
 
-        return user;
+        return userResponse;
     }
 
     @DeleteMapping("/{id}")

@@ -1,11 +1,15 @@
 package com.taskmanager.v0.service;
 
+import com.taskmanager.v0.dto.UserRegistrationRequest;
+import com.taskmanager.v0.dto.UserResponse;
+import com.taskmanager.v0.dto.UserUpdateRequest;
 import com.taskmanager.v0.model.User;
 import com.taskmanager.v0.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class UserService {
@@ -17,47 +21,56 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    public User createUser(User user) {
-        String hash = passwordEncoder.encode(user.getPasswordHash());
+    private UserResponse convertToResponse(User user) {
+        if (user == null) return null;
 
-        user.setPasswordHash(hash);
-
-        return userRepository.saveUser(user);
+        return new UserResponse(user.getId(), user.getUsername(), user.getEmail());
     }
 
-    public User getUserById(Long id) {
+    public UserResponse createUser(UserRegistrationRequest userRegistrationRequest) {
+        String hash = passwordEncoder.encode(userRegistrationRequest.getPassword());
 
-        return userRepository.findUserById(id);
+        User user = new User(null, userRegistrationRequest.getUsername(), userRegistrationRequest.getEmail(), hash);
+
+        return convertToResponse(userRepository.saveUser(user));
     }
 
-    public User getUserByUsername(String username) {
+    public UserResponse getUserById(Long id) {
 
-        return userRepository.findUserbyUsername(username);
+        return convertToResponse(userRepository.findUserById(id));
     }
 
-    public User getUserByEmail(String email) {
+    public  UserResponse getUserByUsername(String username) {
 
-        return userRepository.findUserbyEmail(email);
+        return convertToResponse(userRepository.findUserbyUsername(username));
     }
 
-    public List<User> getAllUsers() {
+    public UserResponse getUserByEmail(String email) {
 
-        return userRepository.findAllUsers();
+        return convertToResponse(userRepository.findUserbyEmail(email));
     }
 
-    public User updateUser(Long id, User updatedBody) {
+    public List<UserResponse> getAllUsers() {
+
+        return userRepository.findAllUsers().stream().map(this::convertToResponse).collect(Collectors.toList());
+    }
+
+    public UserResponse updateUser(Long id, UserUpdateRequest userUpdateRequest) {
         User user = userRepository.findUserById(id);
 
         if (user == null) return null;
 
-        user.setUsername(updatedBody.getUsername());
-        user.setEmail(updatedBody.getEmail());
+        user.setUsername(userUpdateRequest.getUsername());
+        user.setEmail(userUpdateRequest.getEmail());
 
-        if ((updatedBody.getPasswordHash() != null) && (!updatedBody.getPasswordHash().isEmpty())) {
-            user.setPasswordHash(updatedBody.getPasswordHash());
+        String pass = userUpdateRequest.getPassword();
+
+        if ((pass != null) && (!pass.trim().isEmpty())) {
+            String hash = passwordEncoder.encode(pass);
+            user.setPasswordHash(hash);
         }
 
-        return userRepository.saveUser(user);
+        return convertToResponse(userRepository.saveUser(user));
     }
 
     public boolean deleteUserById(Long id) {
