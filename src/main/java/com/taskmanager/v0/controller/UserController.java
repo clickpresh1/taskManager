@@ -28,21 +28,6 @@ public class UserController {
         return userService.createUser(userRegistrationRequest);
     }
 
-//    @PostMapping
-//    public Object createUser(@Valid @RequestBody User user) {
-//        try {
-//            return userService.createUser(user);
-//        } catch (Exception e) {
-//            // This bypasses Spring's security guards and prints the exact database crash reason to your screen
-//            java.util.Map<String, String> errorDetail = new java.util.HashMap<>();
-//            errorDetail.put("status", "500");
-//            errorDetail.put("javaException", e.getClass().getName());
-//            errorDetail.put("realDatabaseError", e.getMessage());
-//            return errorDetail;
-//        }
-//    }
-
-
     @GetMapping("/{id}")
     public UserResponse getUserById(@PathVariable Long id) {
         UserResponse userResponse = userService.getUserById(id);
