@@ -4,6 +4,7 @@ import com.taskmanager.v0.model.Task;
 import com.taskmanager.v0.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
+import java.security.Principal;
 import java.util.List;
 
 @Service
@@ -27,6 +28,11 @@ public class TaskService {
     public Task getTaskById(Long id) {
 
         return taskRepository.findById(id);
+    }
+
+    public List<Task> getTasksByUserId(Long id) {
+
+        return taskRepository.findTasksByUserId(id);
     }
 
     public Task updateTask(Long id, Task updatedBody) {
