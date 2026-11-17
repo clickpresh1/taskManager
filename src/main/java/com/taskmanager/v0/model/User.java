@@ -19,13 +19,18 @@ public class User {
     @Size(min = 8, max = 64, message = "Password must be between 8 and 64 characters")
     private String passwordHash;
 
+    @NotBlank(message = "role cannot be empty")
+    @Size(min = 4, max = 20, message = "Role must be between 4 and 20 characters")
+    private String role;
+
     public User() {}
 
-    public User(Long id, String username, String email, String passwordHash) {
+    public User(Long id, String username, String email, String passwordHash, String role) {
         this.id = id;
         this.username = username;
         this.email = email;
         this.passwordHash = passwordHash;
+        this.role = role;
     }
 
     public Long getId() {
@@ -59,4 +64,8 @@ public class User {
     public void setPasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
     }
+
+    public String getRole() {return role;}
+
+    public void setRole(String role) {this.role = role;}
 }

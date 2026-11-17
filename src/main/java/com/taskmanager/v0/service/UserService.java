@@ -30,7 +30,7 @@ public class UserService {
     public UserResponse createUser(UserRegistrationRequest userRegistrationRequest) {
         String hash = passwordEncoder.encode(userRegistrationRequest.getPassword());
 
-        User user = new User(null, userRegistrationRequest.getUsername(), userRegistrationRequest.getEmail(), hash);
+        User user = new User(null, userRegistrationRequest.getUsername(), userRegistrationRequest.getEmail(), hash, "USER");
 
         return convertToResponse(userRepository.saveUser(user));
     }

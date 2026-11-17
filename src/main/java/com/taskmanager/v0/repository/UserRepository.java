@@ -24,18 +24,20 @@ public class UserRepository {
             rs.getLong("id"),
             rs.getString("username"),
             rs.getString("email"),
-            rs.getString("passwordHash")
+            rs.getString("passwordHash"),
+            rs.getString("role")
     );
 
     public User saveUser(User user) {
         if (user.getId() == null) {
-            String sql = "INSERT INTO users (username, email, passwordHash) VALUES (?, ?, ?)";
+            String sql = "INSERT INTO users (username, email, passwordHash, role) VALUES (?, ?, ?, ?)";
             KeyHolder keyHolder = new GeneratedKeyHolder();
             jdbcTemplate.update(connection -> {
                 PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
                 ps.setString(1, user.getUsername());
                 ps.setString(2, user.getEmail());
                 ps.setString(3, user.getPasswordHash());
+                ps.setString(4, user.getRole());
 
                 return ps;
             }, keyHolder);
@@ -44,8 +46,8 @@ public class UserRepository {
                 user.setId(keyHolder.getKey().longValue());
             }
         } else {
-            String sql = "UPDATE Users SET username = ?, email = ?, passwordHash = ? WHERE id = ?";
-            jdbcTemplate.update(sql, user.getUsername(), user.getEmail(), user.getPasswordHash(), user.getId());
+            String sql = "UPDATE Users SET username = ?, email = ?, passwordHash = ?, role = ?, WHERE id = ?";
+            jdbcTemplate.update(sql, user.getUsername(), user.getEmail(), user.getPasswordHash(), user.getRole(), user.getId());
         }
 
         return user;

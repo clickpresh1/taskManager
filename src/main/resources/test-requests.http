@@ -1,2 +1,5 @@
-GET http://localhost:8080/api/users/username/spaco
-Authorization: Basic spaco spaco123
+#GET http://localhost:8080/api/users/username/spaco
+#Authorization: Basic spaco spaco123
+
+GET http://localhost:8080/api/users
+Authorization: Basic admin admin123

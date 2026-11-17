@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager</title>
+</head>
+<body>
+<h2>Login & Load Tasks</h2>
+<input id="username" placeholder="Username (e.g. spaco)">
+<input id="password" type="password" placeholder="Password">
+<button onclick="loadTasks()">Load My Tasks</button>
+<ul id="taskList"></ul>
+
+<script>
+    async function loadTasks() {
+        const user = document.getElementById('username').value;
+        const pass = document.getElementById('password').value;
+        // Encode username:password into Base64 for HTTP Basic Auth
+        const authHeader = 'Basic ' + btoa(user + ':' + pass);
+
+        const response = await fetch('/api/tasks', {
+            headers: { 'Authorization': authHeader }
+        });
+
+        if (response.ok) {
+            const tasks = await response.json();
+            document.getElementById('taskList').innerHTML = tasks
+                .map(t => `<li>${t.title} - ${t.completed ? 'Done' : 'Pending'}</li>`)
+                .join('');
+        } else {
+            alert('Login failed: ' + response.status);
+        }
+    }
+</script>
+</body>
+</html>
