@@ -60,7 +60,7 @@ public class TaskController {
 
         if (completed != null) {
             return myTasks.stream()
-                    .filter(task -> task.isCompleted() == completed)
+                    .filter(task -> completed.equals(task.isCompleted()))
                     .toList();
         }
 

@@ -76,10 +76,10 @@ public class TaskRepository {
         return jdbcTemplate.query(sql, rowMapper, completed);
     }
 
-    public List<Task> findTasksByUserId(Long id) {
-        String sql = "SELECT * FROM tasks WHERE id = ?";
+    public List<Task> findTasksByUserId(Long userId) {
+        String sql = "SELECT * FROM tasks WHERE userId = ?";
 
-        return jdbcTemplate.query(sql, rowMapper, id);
+        return jdbcTemplate.query(sql, rowMapper, userId);
     }
 
     public List<Task> findAll() {

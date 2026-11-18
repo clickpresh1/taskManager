@@ -1,3 +1,4 @@
 
-GET http://localhost:8080/api/tasks?completed=true
+GET http://localhost:8080/api/tasks
 Authorization: Basic spaco spaco123
+
