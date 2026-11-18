@@ -54,10 +54,17 @@ public class TaskController {
     }
 
     @GetMapping
-    public List<Task> getMyTasks(Principal principal) {
+    public List<Task> getMyTasks(@RequestParam(required = false) Boolean completed, Principal principal) {
         Long userId = getCurrentUserId(principal);
+        List<Task> myTasks = taskService.getTasksByUserId(userId);
 
-        return taskService.getTasksByUserId(userId);
+        if (completed != null) {
+            return myTasks.stream()
+                    .filter(task -> task.isCompleted() == completed)
+                    .toList();
+        }
+
+        return myTasks;
     }
 
 //    @GetMapping

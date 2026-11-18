@@ -1,15 +1,3 @@
-#GET http://localhost:8080/api/users/username/spaco
-#Authorization: Basic spaco spaco123
 
-#GET http://localhost:8080/api/users
-#Authorization: Basic admin admin123
-
-POST http://localhost:8080/api/tasks
-Content-Type: application/json
-
-{
-  "userId": 2,
-  "title": "check task",
-  "description": "check if it works",
-  "completed": false
-}
+GET http://localhost:8080/api/tasks?completed=true
+Authorization: Basic spaco spaco123
