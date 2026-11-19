@@ -40,8 +40,19 @@ public class TaskService {
 
         if (currentTask == null) return null;
 
+        if (updatedBody.getAssignedTo()!= null) {
+            currentTask.setAssignedTo(updatedBody.getAssignedTo());
+        }
+
         currentTask.setTitle(updatedBody.getTitle());
         currentTask.setDescription(updatedBody.getDescription());
+
+        if (updatedBody.getPriority() != null) {
+            currentTask.setPriority(updatedBody.getPriority().toUpperCase());
+        }
+
+        currentTask.setDueDate(updatedBody.getDueDate());
+
         currentTask.setCompleted(updatedBody.isCompleted());
 
         return taskRepository.saveTask(currentTask);

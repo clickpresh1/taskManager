@@ -1,4 +1,12 @@
 
-GET http://localhost:8080/api/tasks
-Authorization: Basic spaco spaco123
+#POST http://localhost:8080/api/users
+#Content-Type: application/json
+#
+#{
+#  "username": "spaco",
+#  "email": "spaco@example.com",
+#  "password": "spaco123"
+#}
 
+GET http://localhost:8080/api/users
+Authorization: Basic admin admin123
