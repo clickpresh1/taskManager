@@ -9,13 +9,10 @@ import org.springframework.jdbc.support.GeneratedKeyHolder;
 import org.springframework.jdbc.support.KeyHolder;
 import org.springframework.stereotype.Repository;
 
+import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.Statement;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
 
 @Repository
 public class TaskRepository {
@@ -28,22 +25,35 @@ public class TaskRepository {
     private final RowMapper<Task> rowMapper = (rs, rowNum) -> new Task(
             rs.getLong("id"),
             rs.getLong("userId"),
+            rs.getObject("assignedTo", Long.class),
             rs.getString("title"),
             rs.getString("description"),
+            rs.getString("priority"),
+            rs.getDate("dueDate") != null ? rs.getDate("dueDate").toLocalDate() : null,
             rs.getBoolean("completed")
     );
 
     public Task saveTask(Task task) {
+        if (task.getAssignedTo() == null) {
+            task.setAssignedTo(task.getUserId());
+        }
+
+        if ((task.getPriority() == null) || (task.getPriority().isBlank())) {
+            task.setPriority("MEDIUM");
+        }
         if (task.getId() == null) {
-            String sql = "INSERT INTO tasks (userId, title, description, completed) VALUES (?, ?, ?, ?)";
+            String sql = "INSERT INTO tasks (userId, assignedTo, title, description, priority, dueDate, completed) VALUES (?, ?, ?, ?, ?, ?, ?)";
             KeyHolder keyHolder = new GeneratedKeyHolder();
 
             PreparedStatementCreator psc = connection -> {
                 PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
                 ps.setLong(1, task.getUserId());
-                ps.setString(2, task.getTitle());
-                ps.setString(3, task.getDescription());
-                ps.setBoolean(4, task.isCompleted());
+                ps.setObject(2, task.getAssignedTo());
+                ps.setString(3, task.getTitle());
+                ps.setString(4, task.getDescription());
+                ps.setString(5, task.getPriority().toUpperCase());
+                ps.setDate(6, task.getDueDate() != null ? Date.valueOf(task.getDueDate()) : null);
+                ps.setBoolean(7, task.isCompleted());
 
                 return ps;
             };
@@ -54,8 +64,11 @@ public class TaskRepository {
                 task.setId(keyHolder.getKey().longValue());
             }
         } else {
-            String sql = "UPDATE tasks SET userId = ?, title = ?, description = ?, completed = ? WHERE id = ?";
-            jdbcTemplate.update(sql, task.getUserId(), task.getTitle(), task.getDescription(), task.isCompleted(), task.getId());
+            String sql = "UPDATE tasks SET userId = ?, assignedTo = ?, title = ?, description = ?, priority = ?, dueDate = ?, completed = ? WHERE id = ?";
+            jdbcTemplate.update(sql, task.getUserId(), task.getAssignedTo(), task.getTitle(), task.getDescription(),
+                    task.getPriority().toUpperCase(),
+                    task.getDueDate() != null ? Date.valueOf(task.getDueDate()) : null,
+                    task.isCompleted(), task.getId());
         }
 
         return task;
@@ -77,9 +90,9 @@ public class TaskRepository {
     }
 
     public List<Task> findTasksByUserId(Long userId) {
-        String sql = "SELECT * FROM tasks WHERE userId = ?";
+        String sql = "SELECT * FROM tasks WHERE userId = ? OR assignedTo = ?";
 
-        return jdbcTemplate.query(sql, rowMapper, userId);
+        return jdbcTemplate.query(sql, rowMapper, userId, userId);
     }
 
     public List<Task> findAll() {
