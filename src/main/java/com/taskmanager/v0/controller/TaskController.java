@@ -31,9 +31,25 @@ public class TaskController {
         return user.getId();
     }
 
+    private void resolveAssignee(Task task) {
+        String theAssignedUsername = task.getAssignedUsername();
+
+        if ((theAssignedUsername != null) && (!theAssignedUsername.isBlank())) {
+            UserResponse assignee = userService.getUserByUsername(theAssignedUsername);
+
+            if (assignee == null) {
+                throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Assignee with username '" + theAssignedUsername + "' not found");
+            }
+
+            task.setAssignedTo(assignee.getId());
+        }
+    }
+
     @PostMapping
     public Task createTask(@Valid @RequestBody Task task, Principal principal) {
         task.setUserId(getCurrentUserId(principal));
+
+        resolveAssignee(task);
 
         return  taskService.createTask(task);
     }
@@ -46,8 +62,12 @@ public class TaskController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task with ID " + id + " not found");
         }
 
-        if (!task.getUserId().equals(getCurrentUserId(principal))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access Denied");
+        Long currentUserId = getCurrentUserId(principal);
+        boolean isCreator = currentUserId.equals(task.getUserId());
+        boolean isAssignee = currentUserId.equals(task.getAssignedTo());
+
+        if ((!isCreator) && (!isAssignee)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied!");
         }
 
         return task;
@@ -82,10 +102,15 @@ public class TaskController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Cannot update. Task with id " + id + " not found");
         }
 
-        if (!currentTask.getUserId().equals(getCurrentUserId(principal))) {
+        Long currentUserId = getCurrentUserId(principal);
+        boolean isCreator = currentUserId.equals(currentTask.getUserId());
+        boolean isAssignee = currentUserId.equals(currentTask.getAssignedTo());
+
+        if ((!isCreator) && (!isAssignee)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot edit another user's task");
         }
 
+        resolveAssignee(updatedBody);
         updatedBody.setId(id);
         updatedBody.setUserId(currentTask.getUserId());
 

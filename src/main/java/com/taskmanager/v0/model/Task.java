@@ -10,6 +10,7 @@ public class Task {
     @NotBlank(message = "Title is required")
     private String title;
 
+    private String assignedUsername;
     private String description;
     private String priority = "MEDIUM";
     private LocalDate dueDate;
@@ -61,6 +62,14 @@ public class Task {
 
     public void setTitle(String title) {
         this.title = title;
+    }
+
+    public String getAssignedUsername() {
+        return assignedUsername;
+    }
+
+    public void setAssignedUsername(String assignedUsername) {
+        this.assignedUsername = assignedUsername;
     }
 
     public String getDescription() {
