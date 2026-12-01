@@ -76,7 +76,8 @@ public class TaskController {
     @GetMapping
     public List<Task> getMyTasks(@RequestParam(required = false) Boolean completed, Principal principal) {
         Long userId = getCurrentUserId(principal);
-        List<Task> myTasks = taskService.getTasksByUserId(userId);
+
+        List<Task>myTasks = "admin".equals(principal.getName()) ? taskService.getAllTasks() : taskService.getTasksByUserId(userId);
 
         if (completed != null) {
             return myTasks.stream()

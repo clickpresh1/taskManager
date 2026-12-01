@@ -1,12 +1,3 @@
 
-PUT http://localhost:8080/api/tasks/1
-Content-Type: application/json
-Authorization: Basic spaco spaco123
-
-{
-  "title": "trial",
-  "description": "trying out assignedUsername field",
-  "priority": "MEDIUM",
-  "dueDate": "2026-12-01",
-  "completed": true
-}
+GET http://localhost:8080/api/tasks
+Authorization: Basic admin admin123

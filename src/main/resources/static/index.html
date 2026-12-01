@@ -2,35 +2,93 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Task Manager</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Team Task Manager</title>
+    <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<h2>Login & Load Tasks</h2>
-<input id="username" placeholder="Username (e.g. spaco)">
-<input id="password" type="password" placeholder="Password">
-<button onclick="loadTasks()">Load My Tasks</button>
-<ul id="taskList"></ul>
 
-<script>
-    async function loadTasks() {
-        const user = document.getElementById('username').value;
-        const pass = document.getElementById('password').value;
-        // Encode username:password into Base64 for HTTP Basic Auth
-        const authHeader = 'Basic ' + btoa(user + ':' + pass);
+<header>
+    <div>
+        <h2 style="margin:0;">Team Task Manager</h2>
+        <small id="userStatus" style="color: var(--muted);">Sign in to manage your team's tasks</small>
+    </div>
+    <button id="logoutBtn" class="secondary hidden" style="width:auto;" onclick="logout()">Logout</button>
+</header>
 
-        const response = await fetch('/api/tasks', {
-            headers: { 'Authorization': authHeader }
-        });
+<div id="authSection" class="card">
+    <h3 style="margin-top:0;">Login or Register</h3>
+    <div class="grid-2">
+        <div>
+            <label for="username">Username</label>
+            <input id="username" placeholder="e.g. spaco or admin">
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="••••••••">
+        </div>
+    </div>
+    <div id="emailWrap" class="hidden" style="margin-top:8px;">
+        <label for="email">Email (required for new account)</label>
+        <input id="email" type="email" placeholder="you@team.com">
+    </div>
+    <div class="grid-2" style="margin-top: 12px;">
+        <button onclick="login()">Login</button>
+        <button class="secondary" onclick="handleRegisterClick()">Create Account</button>
+    </div>
+</div>
 
-        if (response.ok) {
-            const tasks = await response.json();
-            document.getElementById('taskList').innerHTML = tasks
-                .map(t => `<li>${t.title} - ${t.completed ? 'Done' : 'Pending'}</li>`)
-                .join('');
-        } else {
-            alert('Login failed: ' + response.status);
-        }
-    }
-</script>
+<div id="appSection" class="hidden">
+    <div class="card">
+        <h3 id="formHeading" style="margin-top:0;">New Task</h3>
+        <div class="grid-2">
+            <div>
+                <label for="taskTitle">Title *</label>
+                <input id="taskTitle" placeholder="What needs to be done?">
+            </div>
+            <div>
+                <label for="taskAssignee">Assign To (Username)</label>
+                <input id="taskAssignee" list="teamList" placeholder="Leave blank for yourself">
+                <datalist id="teamList"></datalist>
+            </div>
+        </div>
+        <div style="margin-top: 8px;">
+            <label for="taskDesc">Description</label>
+            <input id="taskDesc" placeholder="Optional context or links">
+        </div>
+        <div class="grid-3" style="margin-top: 8px;">
+            <div>
+                <label for="taskPriority">Priority</label>
+                <select id="taskPriority">
+                    <option value="LOW">LOW</option>
+                    <option value="MEDIUM" selected>MEDIUM</option>
+                    <option value="HIGH">HIGH</option>
+                </select>
+            </div>
+            <div>
+                <label for="taskDueDate">Due Date</label>
+                <input id="taskDueDate" type="date">
+            </div>
+            <div style="display:flex; gap:6px; align-items:flex-end;">
+                <button id="submitTaskBtn" onclick="saveTaskForm()">+ Add Task</button>
+                <button id="cancelEditBtn" class="secondary hidden" style="width:auto;" onclick="resetForm()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+            <h3 style="margin:0;">Task Board</h3>
+            <div class="tabs">
+                <button class="tab active" onclick="setFilter('ALL', this)">All</button>
+                <button class="tab" onclick="setFilter('PENDING', this)">Pending</button>
+                <button class="tab" onclick="setFilter('COMPLETED', this)">Completed</button>
+            </div>
+        </div>
+        <div id="taskList" style="margin-top: 12px;"></div>
+    </div>
+</div>
+
+<script src="/js/app.js"></script>
 </body>
 </html>
