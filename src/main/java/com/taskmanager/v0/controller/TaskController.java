@@ -63,10 +63,11 @@ public class TaskController {
         }
 
         Long currentUserId = getCurrentUserId(principal);
+        boolean isAdmin = "admin".equals(principal.getName());
         boolean isCreator = currentUserId.equals(task.getUserId());
         boolean isAssignee = currentUserId.equals(task.getAssignedTo());
 
-        if ((!isCreator) && (!isAssignee)) {
+        if ((!isAdmin) && (!isCreator) && (!isAssignee)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Access denied!");
         }
 
@@ -104,10 +105,11 @@ public class TaskController {
         }
 
         Long currentUserId = getCurrentUserId(principal);
+        boolean isAdmin = "admin".equals(principal.getName());
         boolean isCreator = currentUserId.equals(currentTask.getUserId());
         boolean isAssignee = currentUserId.equals(currentTask.getAssignedTo());
 
-        if ((!isCreator) && (!isAssignee)) {
+        if ((!isAdmin) && (!isCreator) && (!isAssignee)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot edit another user's task");
         }
 
@@ -126,9 +128,12 @@ public class TaskController {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Task with id " + id + " not found");
         }
 
-        if (!currentTask.getUserId().equals(getCurrentUserId(principal))) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot delete another user's task");
+        Long currentUserId = getCurrentUserId(principal);
+        boolean isAdmin = "admin".equals(principal.getName());
+        boolean isCreator = currentUserId.equals(currentTask.getUserId());
 
+        if ((!isAdmin) && (!isCreator)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You cannot delete this task");
         }
 
         boolean deleted = taskService.deleteTask(id);
