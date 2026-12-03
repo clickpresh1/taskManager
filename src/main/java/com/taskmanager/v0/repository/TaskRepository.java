@@ -11,7 +11,6 @@ import org.springframework.stereotype.Repository;
 
 import java.sql.Date;
 import java.sql.PreparedStatement;
-import java.sql.Statement;
 import java.util.List;
 
 @Repository
@@ -46,7 +45,7 @@ public class TaskRepository {
             KeyHolder keyHolder = new GeneratedKeyHolder();
 
             PreparedStatementCreator psc = connection -> {
-                PreparedStatement ps = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+                PreparedStatement ps = connection.prepareStatement(sql, new String[]{"id"});
                 ps.setLong(1, task.getUserId());
                 ps.setObject(2, task.getAssignedTo());
                 ps.setString(3, task.getTitle());
